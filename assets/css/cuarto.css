@@ -1,0 +1,13 @@
+/* =====================================================================
+   QUAERO 4.º — el mismo diseño «Pista» que 3.º con otro color de salida:
+   azul eléctrico en lugar de rojo, para que nadie confunda las dos webs.
+   El amarillo de meta y el verde/coral de acierto y fallo no cambian.
+   Contrastes: #3d9bff sobre el fondo 6,5:1; blanco sobre #1d5fe0 5,6:1.
+   ===================================================================== */
+:root, :root:where(*) {
+  --minio:       #3d9bff;
+  --brillo:      61 155 255;
+  --salida:      #1d5fe0;
+  --minio-suave: #13244a;
+}
+button.primario:hover:not(:disabled) { background: #174db8; }
