@@ -5,7 +5,7 @@
  * personales, así que se sirve como ficheros estáticos y se cachea. Lo que es
  * privado (quién responde qué) va a la base de datos, nunca aquí.
  */
-import { ADAPTATIVO, SOLO_EXAMEN } from './config.js'
+import { ADAPTATIVO, CONFIG, SOLO_EXAMEN } from './config.js'
 
 const RUTA_BANCO = 'datos/banco'
 const RUTA_TEMARIO = 'contenidos/temario.json'
@@ -22,12 +22,11 @@ const cacheTemas = new Map()
  */
 export async function cargarIndice() {
   if (cacheIndice) return cacheIndice
-  try {
-    const r = await fetch(RUTA_INDICE)
-    cacheIndice = r.ok ? await r.json() : { temas: [] }
-  } catch {
-    cacheIndice = { temas: [] }
-  }
+  // Un fallo de red no se guarda en caché: si no, una conexión que falla al
+  // abrir dejaba los 37 temas «sin preguntas» toda la sesión.
+  const r = await fetch(RUTA_INDICE)
+  if (!r.ok) throw new Error(`No se pudo cargar el índice del banco (${r.status})`)
+  cacheIndice = await r.json()
   return cacheIndice
 }
 
@@ -47,10 +46,7 @@ export async function cargarTema(n) {
     return []
   }
   const r = await fetch(`${RUTA_BANCO}/tema_${String(n).padStart(2, '0')}.json`)
-  if (!r.ok) {
-    cacheTemas.set(n, [])
-    return []
-  }
+  if (!r.ok) throw new Error(`No se pudo cargar el tema ${n} (${r.status})`)
   const preguntas = await r.json()
   const conTema = preguntas.map((p) => ({ ...p, tema: p.tema ?? n }))
   cacheTemas.set(n, conTema)
@@ -150,14 +146,16 @@ function cuposPorNivel(n, regimen) {
  * que el alumno vea preguntas nuevas antes que repetidas.
  */
 export async function seleccionar({ temas, formato, n, vistas = new Set(), regimen = null }) {
-  const porTema = await Promise.all(
+  // Los temas se barajan antes del reparto: si no, con 15 cortas para 37 temas
+  // le tocaban siempre a los temas 1-15, y las 5 largas siempre a los 1-5.
+  const porTema = barajar(await Promise.all(
     temas.map(async (t) => {
       const qs = (await cargarTemaAlumno(t)).filter((q) => formato === 'mixto' || q.formato === formato)
       const nuevas = barajar(qs.filter((q) => !vistas.has(q.id)))
       const repetidas = barajar(qs.filter((q) => vistas.has(q.id)))
       return [...nuevas, ...repetidas]
     }),
-  )
+  ))
 
   // Ronda robin entre temas: pedir 20 de cinco temas no puede devolver 18 de uno.
   const enOrden = []
@@ -193,14 +191,16 @@ export async function seleccionar({ temas, formato, n, vistas = new Set(), regim
 }
 
 /**
- * Simulacro completo con la estructura del examen real: 70 test, 15 cortas y
- * 5 largas, repartidas por todo el temario.
+ * Simulacro completo con la estructura del examen real (CONFIG.examen),
+ * repartido por todo el temario: 70 test, 15 cortas y 5 largas. Un formato
+ * con n = 0 no se pide.
  */
 export async function simulacroCompleto(temasDisponibles) {
-  const [test, corta, larga] = await Promise.all([
-    seleccionar({ temas: temasDisponibles, formato: 'test', n: 70 }),
-    seleccionar({ temas: temasDisponibles, formato: 'corta', n: 15 }),
-    seleccionar({ temas: temasDisponibles, formato: 'larga', n: 5 }),
-  ])
-  return [...test, ...corta, ...larga]
+  const { test, corta, larga } = CONFIG.examen
+  const partes = await Promise.all(
+    [['test', test.n], ['corta', corta.n], ['larga', larga.n]]
+      .filter(([, n]) => n > 0)
+      .map(([formato, n]) => seleccionar({ temas: temasDisponibles, formato, n })),
+  )
+  return partes.flat()
 }

@@ -46,6 +46,7 @@ export const DOMINIOS_PERMITIDOS = Object.freeze([])
 
 export const CONFIG = Object.freeze({
   asignatura: 'Patología Quirúrgica I · Cirugía General y del Aparato Digestivo',
+  asignaturaCorta: 'Patología Quirúrgica I',
   curso: '4.º de Medicina · UCM · 2026-27',
   fechaExamen: '2026-11-26',
   inicioCurso: '2026-09-03',
@@ -54,7 +55,7 @@ export const CONFIG = Object.freeze({
 
   // Estructura del examen real. Todo el marcador de la plataforma sale de aquí.
   examen: Object.freeze({
-    test: Object.freeze({ n: 70, puntos: 70, acierto: 1, fallo: -0.33, blanco: 0, maxBlanco: 14 }),
+    test: Object.freeze({ n: 70, puntos: 70, acierto: 1, fallo: -0.33, blanco: 0, maxBlanco: 14, opciones: 4 }),
     corta: Object.freeze({ n: 15, puntos: 15, porPregunta: 1, maxPalabras: 20 }),
     larga: Object.freeze({ n: 5, puntos: 15, porPregunta: 3, maxPalabras: 350 }),
     aprobado: 50,

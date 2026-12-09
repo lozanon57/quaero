@@ -536,10 +536,10 @@
   "stem": "Un paciente cirrótico con hepatocarcinoma es presentado en el comité de tumores para valorar su inclusión en lista de trasplante hepático, y el hepatólogo pregunta si la enfermedad tumoral cumple los requisitos aceptados. Enuncie los criterios de Milán tal como se emplean para indicar el trasplante en el hepatocarcinoma.",
   "respuesta_canonica": "Tumor único menor de 5 cm o hasta tres menores de 3 cm, sin invasión vascular ni metástasis",
   "aceptadas": [
-   "un tumor de menos de 5 cm o tres tumores de menos de 3 cm, sin invasión vascular ni enfermedad a distancia",
+   "un tumor de menos de 5 cm o tres de menos de 3 cm, sin invasión vascular ni metástasis",
    "único menor de 5 cm o máximo tres menores de 3 cm sin invasión vascular ni metástasis",
    "nódulo único de hasta 5 cm o tres nódulos de hasta 3 cm, sin trombosis tumoral ni diseminación",
-   "uno solo por debajo de 5 cm, o no más de tres por debajo de 3 cm, sin invasión vascular ni metástasis"
+   "uno solo bajo 5 cm, o no más de tres bajo 3 cm, sin invasión vascular ni metástasis"
   ],
   "conceptos_clave": [
    "único",
